@@ -160,7 +160,1041 @@ births |>
 The final dataset provides a consistent study population across the three birth years and serves as the basis for our analyses of first-trimester smoking, infant birth weight, smoking intensity, maternal age, and low-birth-weight prediction.
 
 
+# Exploratory Analysis
 
+## Question 1: First-Trimester Smoking and Infant Birth Weight
+
+We began by examining the prevalence of reported first-trimester smoking among eligible singleton births. We then compared mean birth weight and low-birth-weight prevalence between births with and without reported first-trimester smoking.
+
+### Reported Smoking by Birth Year
+
+```{r annual-smoking}
+annual_smoking =
+  births |>
+  group_by(year) |>
+  summarize(
+    eligible_births = n(),
+    reported_smoking = sum(smoked_trimester1),
+    smoking_pct = 100 * mean(smoked_trimester1),
+    .groups = "drop"
+  )
+
+annual_smoking |>
+  mutate(year = as.character(year)) |>
+  knitr::kable(
+    digits = 2,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Year",
+      "Eligible births",
+      "Reported smoking",
+      "Smoking (%)"
+    ),
+    caption = "Reported first-trimester smoking by birth year"
+  )
+```
+
+```{r annual-smoking-plot}
+annual_smoking |>
+  ggplot(aes(x = factor(year), y = smoking_pct)) +
+  geom_col(fill = "steelblue", width = 0.6) +
+  geom_text(
+    aes(label = sprintf("%.2f%%", smoking_pct)),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Reported First-Trimester Smoking by Birth Year",
+    x = "Birth Year",
+    y = "Reported Smoking (%)"
+  ) +
+  theme_minimal()
+```
+
+The prevalence of reported first-trimester smoking declined across the three study years, from 2.92% in 2023 to 2.32% in 2024 and 1.79% in 2025. This represents an overall decrease of approximately 1.13 percentage points between 2023 and 2025.
+
+Although reported smoking became less common over time, its association with infant birth weight remains an important public health question.
+
+
+
+### Mean Birth Weight by Smoking Status
+
+We compared mean infant birth weight between the two smoking groups using the combined dataset from 2023 through 2025.
+
+```{r mean-birth-weight}
+weight_summary =
+  births |>
+  group_by(smoked_trimester1) |>
+  summarize(
+    n_births = n(),
+    mean_weight_g = mean(birth_weight_g),
+    .groups = "drop"
+  )
+
+weight_summary |>
+  mutate(
+    smoked_trimester1 = if_else(
+      smoked_trimester1, "Yes", "No"
+    )
+  ) |>
+  knitr::kable(
+    digits = 1,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Reported first-trimester smoking",
+      "Number of births",
+      "Mean birth weight (g)"
+    ),
+    caption = "Mean birth weight by smoking status"
+  )
+```
+
+```{r mean-weight-difference}
+difference_g =
+  with(
+    weight_summary,
+    mean_weight_g[smoked_trimester1] -
+      mean_weight_g[!smoked_trimester1]
+  )
+
+round(difference_g, 1)
+```
+
+Mean birth weight was 3,278.7 grams among births with no reported first-trimester smoking and 3,043.5 grams among births with reported first-trimester smoking.
+
+Across the three study years, reported first-trimester smoking was associated with a 235.2-gram lower mean birth weight. However, this comparison is unadjusted and does not account for potential differences in maternal characteristics between the two groups.
+
+
+
+### Low Birth Weight by Smoking Status
+
+While mean birth weight summarizes overall differences between the two groups, low-birth-weight prevalence provides additional information about how frequently an adverse birth outcome occurs.
+
+We defined low birth weight as an infant birth weight below 2,500 grams.
+
+```{r low-birth-weight-summary}
+lbw_summary =
+  births |>
+  group_by(smoked_trimester1) |>
+  summarize(
+    total_births = n(),
+    low_weight_births = sum(low_birth_weight),
+    low_weight_pct = 100 * mean(low_birth_weight),
+    .groups = "drop"
+  )
+
+lbw_summary |>
+  mutate(
+    smoked_trimester1 = if_else(
+      smoked_trimester1, "Yes", "No"
+    )
+  ) |>
+  knitr::kable(
+    digits = 2,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Reported smoking",
+      "Total births",
+      "Low-birth-weight births",
+      "Low birth weight (%)"
+    ),
+    caption = "Low-birth-weight prevalence by smoking status"
+  )
+```
+
+```{r risk-comparison}
+pct_yes =
+  lbw_summary$low_weight_pct[
+    lbw_summary$smoked_trimester1
+  ]
+
+pct_no =
+  lbw_summary$low_weight_pct[
+    !lbw_summary$smoked_trimester1
+  ]
+
+risk_difference_pp = pct_yes - pct_no
+
+risk_ratio = pct_yes / pct_no
+
+tibble(
+  measure = c(
+    "Risk difference (percentage points)",
+    "Risk ratio"
+  ),
+  estimate = c(
+    risk_difference_pp,
+    risk_ratio
+  )
+) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c("Measure", "Estimate")
+  )
+```
+
+Low birth weight occurred in 14.98% of births with reported first-trimester smoking, compared with 6.76% of births with no reported smoking.
+
+The absolute difference was 8.22 percentage points, corresponding to approximately eight additional low-birth-weight infants per 100 births in the reported-smoking group. The unadjusted risk ratio was 2.21, indicating that low birth weight was more than twice as common in the reported-smoking group.
+
+Together with the difference in mean birth weight, these findings demonstrate a substantial descriptive association between reported first-trimester smoking and infant birth weight. These results should not be interpreted as causal effects.
+
+
+
+# Additional Analysis
+
+## Adjusted Association Between Smoking and Low Birth Weight
+
+The descriptive analyses demonstrated substantial differences in birth weight and low-birth-weight prevalence between the two smoking groups. However, these unadjusted comparisons do not account for differences in maternal age or birth year.
+
+To further examine this association, we fitted a logistic regression model with low birth weight as the binary outcome, reported first-trimester smoking as the primary explanatory variable, and maternal age and birth year as categorical covariates.
+
+Given the large size of our dataset, we aggregated individual birth records into groups defined by smoking status, maternal age, and birth year. Within each group, we calculated the number of low-birth-weight births and the number of births weighing at least 2,500 grams.
+
+This grouped binomial approach reduces computational requirements while preserving the information necessary to estimate the regression coefficients.
+
+```{r adjusted-model-counts}
+model_counts =
+  births |>
+  filter(!is.na(maternal_age)) |>
+  group_by(smoked_trimester1, maternal_age, year) |>
+  summarize(
+    low_weight = sum(low_birth_weight),
+    other_weight = sum(!low_birth_weight),
+    .groups = "drop"
+  )
+
+stopifnot(
+  sum(model_counts$low_weight + model_counts$other_weight) ==
+    sum(!is.na(births$maternal_age))
+)
+```
+
+```{r adjusted-logistic-model}
+adjusted_model =
+  glm(
+    cbind(low_weight, other_weight) ~
+      smoked_trimester1 +
+      factor(maternal_age) +
+      factor(year),
+    family = binomial(),
+    data = model_counts
+  )
+```
+
+We calculated the adjusted odds ratio and its 95% Wald confidence interval by exponentiating the estimated smoking coefficient and its confidence limits on the log-odds scale.
+
+```{r adjusted-odds-ratio}
+term = "smoked_trimester1TRUE"
+
+estimate = coef(adjusted_model)[[term]]
+
+se = sqrt(vcov(adjusted_model)[term, term])
+
+adjusted_result =
+  tibble(
+    adjusted_OR = exp(estimate),
+    lower_95 = exp(estimate - 1.96 * se),
+    upper_95 = exp(estimate + 1.96 * se)
+  )
+
+adjusted_result |>
+  knitr::kable(
+    digits = 3,
+    col.names = c(
+      "Adjusted Odds Ratio",
+      "Lower 95% CI",
+      "Upper 95% CI"
+    ),
+    caption = "Adjusted association between first-trimester smoking and low birth weight"
+  )
+```
+
+After adjusting for maternal age and birth year, the odds of low birth weight among births with reported first-trimester smoking were approximately 2.45 times those among births with no reported first-trimester smoking (adjusted OR = 2.453, 95% CI: 2.426–2.482).
+
+The association between reported smoking and low birth weight remained substantial after accounting for maternal age and birth year. However, other potentially relevant maternal characteristics were not included in the model. Therefore, this adjusted association should not be interpreted as a causal effect.
+
+
+
+## Question 2: Smoking Intensity and Maternal Age
+
+Although the previous analysis demonstrated an association between reported first-trimester smoking and low birth weight, binary smoking status does not capture differences in daily cigarette consumption.
+
+We therefore examined whether low-birth-weight probability varied across smoking-intensity categories and whether this association differed by maternal age.
+
+### Creating Smoking Intensity and Maternal Age Groups
+
+Reported first-trimester cigarette consumption was categorized into five groups: 0, 1–4, 5–9, 10–19, and 20 or more cigarettes per day.
+
+Maternal age was categorized into six groups: under 20, 20–24, 25–29, 30–34, 35–39, and 40 years or older.
+
+```{r intensity-groups}
+dose_labels =
+  c("0", "1–4", "5–9", "10–19", "20+")
+
+age_labels =
+  c("Under 20", "20–24", "25–29",
+    "30–34", "35–39", "40+")
+
+cells =
+  births |>
+  group_by(
+    year = factor(year),
+    age = cut(
+      maternal_age,
+      breaks = c(-Inf, 19, 24, 29, 34, 39, Inf),
+      labels = age_labels
+    ),
+    dose = cut(
+      cigarettes_daily_trimester1,
+      breaks = c(-1, 0, 4, 9, 19, Inf),
+      labels = dose_labels
+    )
+  ) |>
+  summarize(
+    total = n(),
+    low = sum(low_birth_weight),
+    .groups = "drop"
+  ) |>
+  mutate(other = total - low)
+
+stopifnot(
+  sum(cells$total) == nrow(births),
+  !anyNA(cells)
+)
+
+observed =
+  cells |>
+  group_by(age, dose) |>
+  summarize(
+    total = sum(total),
+    low = sum(low),
+    .groups = "drop"
+  ) |>
+  mutate(
+    observed_pct = 100 * low / total
+  )
+```
+
+
+### Distribution of Smoking Intensity by Maternal Age
+
+Before fitting regression models, we examined how reported cigarette consumption varied across maternal age groups.
+
+```{r intensity-distribution, fig.width=9, fig.height=6}
+smoking_distribution =
+  observed |>
+  group_by(age) |>
+  mutate(
+    category_pct = 100 * total / sum(total)
+  ) |>
+  ungroup()
+
+smoking_distribution |>
+  ggplot(aes(x = age, y = category_pct)) +
+  geom_col(fill = "steelblue", width = 0.7) +
+  facet_wrap(
+    ~ dose,
+    ncol = 3,
+    scales = "free_y"
+  ) +
+  labs(
+    title = "Reported Smoking Intensity by Maternal Age",
+    subtitle = "Cigarettes per day during the first trimester",
+    x = "Maternal Age Group",
+    y = "Eligible Births Within Age Group (%)",
+    caption = "Vertical scales vary across panels."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    )
+  )
+```
+
+Across all maternal age groups, most eligible births had no reported first-trimester smoking. However, the distribution of smoking intensity differed by age.
+
+Reporting 1–4 cigarettes per day was most common among mothers aged 20–24, while reporting 10–19 cigarettes per day generally became more common with increasing maternal age. Reporting 20 or more cigarettes per day was least common among mothers under 20.
+
+These descriptive patterns support examining maternal age when evaluating the association between smoking intensity and low birth weight.
+
+
+
+### Logistic Regression and Interaction Analysis
+
+We fitted two grouped binomial logistic regression models to examine the relationship between smoking intensity and low birth weight.
+
+The first model included smoking intensity, maternal age group, and birth year as categorical predictors. The second model additionally included an interaction between smoking intensity and maternal age group, allowing the association between smoking intensity and low birth weight to vary across age groups.
+
+```{r intensity-interaction-models}
+model1 =
+  glm(
+    cbind(low, other) ~ dose + age + year,
+    family = binomial(),
+    data = cells
+  )
+
+model2 =
+  update(
+    model1,
+    . ~ . + dose:age
+  )
+
+stopifnot(
+  model1$converged,
+  model2$converged
+)
+```
+
+We compared the two models using a likelihood-ratio test.
+
+```{r intensity-interaction-test}
+interaction_test =
+  anova(model1, model2, test = "Chisq")
+
+interaction_test |>
+  knitr::kable(
+    digits = 3,
+    caption = "Likelihood-Ratio Test for Smoking Intensity and Maternal Age Interaction"
+  )
+```
+
+The likelihood-ratio test showed that including the interaction between smoking intensity and maternal age significantly improved model fit ($\chi^2(20) = 1387.5$, $p < 0.001$).
+
+This result provides evidence that the association between reported first-trimester smoking intensity and the odds of low birth weight varies across maternal age groups, after accounting for birth year.
+
+
+
+### Year-Standardized Low-Birth-Weight Probabilities
+
+To make the estimated probabilities more comparable across maternal age and smoking-intensity groups, we standardized the predictions from Model 2 to a common distribution of birth years.
+
+Each predicted probability was averaged across the three study years using the number of eligible births in each year as weights.
+
+```{r intensity-adjusted-probabilities}
+year_weights =
+  cells |>
+  group_by(year) |>
+  summarize(
+    n_births = sum(total),
+    .groups = "drop"
+  )
+
+prediction_grid =
+  tidyr::crossing(
+    year_weights,
+    age = levels(cells$age),
+    dose = levels(cells$dose)
+  )
+
+prediction_grid$prob =
+  predict(
+    model2,
+    newdata = prediction_grid,
+    type = "response"
+  )
+
+age_results =
+  prediction_grid |>
+  group_by(age, dose) |>
+  summarize(
+    adjusted_pct =
+      100 * weighted.mean(prob, n_births),
+    .groups = "drop"
+  ) |>
+  group_by(age) |>
+  mutate(
+    difference_pp =
+      adjusted_pct - adjusted_pct[dose == "0"]
+  ) |>
+  ungroup() |>
+  mutate(
+    age = factor(age, levels = age_labels),
+    dose = factor(dose, levels = dose_labels)
+  ) |>
+  arrange(age, dose)
+```
+
+To illustrate how the smoking-associated difference varied by maternal age, we compared the estimated low-birth-weight probabilities for mothers reporting 1–4 cigarettes per day with those reporting zero cigarettes per day.
+
+```{r intensity-comparison-table}
+age_results |>
+  filter(dose == "1–4") |>
+  select(age, adjusted_pct, difference_pp) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c(
+      "Maternal Age",
+      "Adjusted Low Birth Weight (%)",
+      "Difference From 0 Cigarettes/Day (pp)"
+    ),
+    caption = "Year-Standardized Comparison of 1–4 Versus 0 Cigarettes per Day"
+  )
+```
+
+The estimated percentage-point difference between the 1–4 cigarettes-per-day group and the zero-cigarette group increased across maternal age groups.
+
+The difference was 3.66 percentage points among mothers under 20, 9.11 percentage points among mothers aged 30–34, and 12.61 percentage points among mothers aged 40 or older.
+
+These results suggest that the magnitude of the observed association between reported smoking and low birth weight differs across maternal age groups.
+
+
+### Confidence Intervals for Adjusted Probabilities
+
+To quantify the uncertainty around the year-standardized probabilities, we calculated pointwise 95% confidence intervals using the delta method and the estimated covariance matrix of the logistic regression coefficients.
+
+Confidence limits were constructed on the logit scale and transformed back to the probability scale to ensure that the resulting limits remained between zero and one.
+
+```{r intensity-confidence-intervals}
+X =
+  model.matrix(
+    delete.response(terms(model2)),
+    data = prediction_grid,
+    contrasts.arg = model2$contrasts,
+    xlev = model2$xlevels
+  )
+
+beta = coef(model2)
+V = vcov(model2)
+
+stopifnot(
+  model2$converged,
+  all(is.finite(beta)),
+  all(is.finite(V))
+)
+
+X = X[, names(beta), drop = FALSE]
+V = V[names(beta), names(beta), drop = FALSE]
+
+predicted_prob = plogis(drop(X %*% beta))
+
+combinations =
+  prediction_grid |>
+  distinct(age, dose)
+
+age_results_ci =
+  bind_rows(
+    lapply(seq_len(nrow(combinations)), function(i) {
+
+      rows = which(
+        prediction_grid$age == combinations$age[i] &
+        prediction_grid$dose == combinations$dose[i]
+      )
+
+      w = prediction_grid$n_births[rows]
+      w = w / sum(w)
+
+      p = predicted_prob[rows]
+      p_standardized = sum(w * p)
+
+      gradient = colSums(
+        sweep(
+          X[rows, , drop = FALSE],
+          1,
+          w * p * (1 - p),
+          FUN = "*"
+        )
+      )
+
+      variance_p =
+        as.numeric(t(gradient) %*% V %*% gradient)
+
+      se_p = sqrt(max(variance_p, 0))
+
+      stopifnot(
+        p_standardized > 0,
+        p_standardized < 1
+      )
+
+      se_logit =
+        se_p / (p_standardized * (1 - p_standardized))
+
+      z = qnorm(0.975)
+
+      tibble(
+        age = as.character(combinations$age[i]),
+        dose = as.character(combinations$dose[i]),
+        adjusted_pct = 100 * p_standardized,
+        lower_95 = 100 * plogis(
+          qlogis(p_standardized) - z * se_logit
+        ),
+        upper_95 = 100 * plogis(
+          qlogis(p_standardized) + z * se_logit
+        )
+      )
+    })
+  ) |>
+  mutate(
+    age = factor(age, levels = levels(cells$age)),
+    dose = factor(dose, levels = levels(cells$dose))
+  ) |>
+  arrange(age, dose)
+```
+
+
+### Low Birth Weight by Smoking Intensity and Maternal Age
+
+```{r intensity-confidence-plot, fig.width=10, fig.height=7}
+age_results_ci |>
+  ggplot(
+    aes(
+      x = dose,
+      y = adjusted_pct,
+      group = 1
+    )
+  ) +
+  geom_line(
+    color = "steelblue",
+    linewidth = 0.7
+  ) +
+  geom_errorbar(
+    aes(
+      ymin = lower_95,
+      ymax = upper_95
+    ),
+    width = 0.18,
+    color = "black",
+    linewidth = 0.7
+  ) +
+  geom_point(
+    color = "steelblue",
+    size = 2
+  ) +
+  facet_wrap(~ age, ncol = 3) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    title = "Low Birth Weight by Smoking Intensity and Maternal Age",
+    subtitle = "Year-standardized probabilities with 95% confidence intervals",
+    x = "Reported Cigarettes per Day in the First Trimester",
+    y = "Year-Adjusted Probability of Low Birth Weight",
+    caption = "Model 2 estimates; black bars show pointwise 95% confidence intervals."
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+After standardizing to a common birth-year distribution, the estimated probability of low birth weight was higher in every reported smoking category than in the zero-cigarette category within each maternal age group.
+
+However, the estimated probabilities did not increase consistently across higher smoking-intensity categories. Therefore, our findings do not demonstrate a strictly increasing dose-response pattern.
+
+Confidence intervals were generally wider among smoking groups involving mothers under 20 and those aged 40 or older, indicating greater uncertainty in these estimates.
+
+These confidence intervals describe uncertainty around individual adjusted probabilities and do not directly test differences between smoking categories.
+```
+
+
+### Question 2 Summary
+
+Reported first-trimester smoking was associated with a higher estimated probability of low birth weight across all six maternal age groups.
+
+The likelihood-ratio test supported an interaction between smoking intensity and maternal age on the log-odds scale. After standardizing for birth year, the estimated difference between mothers reporting 1–4 cigarettes per day and those reporting zero cigarettes increased from 3.66 percentage points among mothers under 20 to 12.61 percentage points among mothers aged 40 or older.
+
+Although the estimated association varied across age groups, increasing cigarette consumption was not consistently associated with progressively higher low-birth-weight probabilities.
+
+These findings should be interpreted as associations rather than causal effects. The models accounted for maternal age group and birth year, but other maternal characteristics and potential misclassification of reported smoking may influence the observed relationships.
+
+
+
+## Question 3: Prediction of Low Birth Weight
+
+The previous analyses demonstrated that reported first-trimester smoking was associated with low birth weight and that the association varied across maternal age groups. However, a strong statistical association does not necessarily translate into substantial improvements in predictive performance.
+
+We therefore investigated whether information about smoking intensity improved the prediction of low birth weight beyond maternal age and binary smoking status.
+
+### Training and Test Sets
+
+Birth records from 2023 and 2024 were used to train the prediction models, while records from 2025 were reserved as an independent temporal test set.
+
+We used the same maternal age and smoking-intensity categories defined in Question 2. Birth records were aggregated by year, maternal age group, binary smoking status, and smoking intensity to reduce computational requirements.
+
+```{r prediction-data-preparation}
+model_data =
+  births |>
+  mutate(
+    age_group = cut(
+      maternal_age,
+      breaks = c(-Inf, 19, 24, 29, 34, 39, Inf),
+      labels = age_labels
+    ),
+    smoking_intensity = cut(
+      cigarettes_daily_trimester1,
+      breaks = c(-1, 0, 4, 9, 19, Inf),
+      labels = dose_labels
+    )
+  ) |>
+  group_by(
+    year,
+    age_group,
+    smoked_trimester1,
+    smoking_intensity
+  ) |>
+  summarize(
+    total_births = n(),
+    low_births = sum(low_birth_weight),
+    .groups = "drop"
+  ) |>
+  mutate(
+    other_births = total_births - low_births
+  )
+
+train_data =
+  model_data |>
+  filter(year %in% c(2023, 2024))
+
+test_data =
+  model_data |>
+  filter(year == 2025)
+
+stopifnot(
+  sum(model_data$total_births) == nrow(births),
+  sum(train_data$total_births) +
+    sum(test_data$total_births) == nrow(births)
+)
+```
+
+```{r prediction-split-summary}
+split_summary =
+  tibble(
+    dataset = c("Training", "Test"),
+    years = c("2023–2024", "2025"),
+    births = c(
+      sum(train_data$total_births),
+      sum(test_data$total_births)
+    ),
+    low_births = c(
+      sum(train_data$low_births),
+      sum(test_data$low_births)
+    )
+  ) |>
+  mutate(
+    low_birth_weight_pct = 100 * low_births / births
+  )
+
+split_summary |>
+  knitr::kable(
+    digits = 2,
+    format.args = list(big.mark = ","),
+    caption = "Training and Test Dataset Summary"
+  )
+```
+
+Using a later year as the test set allows us to evaluate predictive performance on birth records that were not used during model estimation.
+
+### Prediction Models
+
+We fitted three grouped binomial logistic regression models using the 2023–2024 training data.
+
+- Model 1 included maternal age group only.
+- Model 2 included maternal age group and binary first-trimester smoking status.
+- Model 3 included maternal age group and smoking-intensity categories.
+
+This comparison allowed us to evaluate the additional predictive information provided by smoking status and more detailed cigarette consumption.
+
+```{r prediction-fit-models}
+model_1 =
+  glm(
+    cbind(low_births, other_births) ~ age_group,
+    family = binomial(),
+    data = train_data
+  )
+
+model_2 =
+  glm(
+    cbind(low_births, other_births) ~
+      age_group + smoked_trimester1,
+    family = binomial(),
+    data = train_data
+  )
+
+model_3 =
+  glm(
+    cbind(low_births, other_births) ~
+      age_group + smoking_intensity,
+    family = binomial(),
+    data = train_data
+  )
+
+stopifnot(
+  model_1$converged,
+  model_2$converged,
+  model_3$converged
+)
+```
+
+### Predictions for 2025
+
+Each fitted model was used to predict low-birth-weight probabilities for the same 2025 test population.
+
+```{r prediction-test-probabilities}
+test_predictions =
+  test_data |>
+  mutate(
+    observed_pct = 100 * low_births / total_births,
+    pred_1 = predict(
+      model_1,
+      newdata = test_data,
+      type = "response"
+    ),
+    pred_2 = predict(
+      model_2,
+      newdata = test_data,
+      type = "response"
+    ),
+    pred_3 = predict(
+      model_3,
+      newdata = test_data,
+      type = "response"
+    )
+  )
+```
+
+
+### Predictive Performance
+
+We evaluated predictive performance using individual-level root mean squared error (RMSE) on the 2025 test set. Lower RMSE indicates better probability predictions.
+
+Although the data were aggregated into groups, prediction errors were weighted by the number of births so that each individual birth contributed equally to the evaluation.
+
+```{r prediction-rmse}
+prediction_long =
+  test_predictions |>
+  pivot_longer(
+    cols = c(pred_1, pred_2, pred_3),
+    names_to = "model",
+    values_to = "predicted_probability"
+  )
+
+performance =
+  prediction_long |>
+  group_by(model) |>
+  summarize(
+    test_births = sum(total_births),
+    mse = sum(
+      low_births * (1 - predicted_probability)^2 +
+        other_births * predicted_probability^2
+    ) / sum(total_births),
+    .groups = "drop"
+  ) |>
+  mutate(
+    rmse = sqrt(mse),
+    model = recode(
+      model,
+      pred_1 = "Model 1: Age",
+      pred_2 = "Model 2: Age + smoking status",
+      pred_3 = "Model 3: Age + smoking intensity"
+    )
+  )
+
+performance |>
+  select(model, test_births, rmse) |>
+  knitr::kable(
+    digits = 8,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Model",
+      "Test births",
+      "Test RMSE"
+    ),
+    caption = "Predictive Performance on the 2025 Test Set"
+  )
+```
+
+Adding binary smoking status to maternal age reduced test RMSE from approximately 0.2533761 to 0.2531243. Replacing binary smoking status with smoking-intensity categories further reduced RMSE to approximately 0.2531218.
+
+Although Model 3 achieved the lowest prediction error, its improvement over Model 2 was extremely small. These results suggest that detailed smoking intensity provided limited additional predictive value beyond binary smoking status and maternal age in the models examined.
+
+
+### Comparison of Prediction Errors
+
+```{r prediction-rmse-plot, fig.width=8, fig.height=4.5}
+performance |>
+  ggplot(aes(x = model, y = rmse)) +
+  geom_point(
+    size = 3,
+    color = "steelblue"
+  ) +
+  geom_text(
+    aes(label = sprintf("%.8f", rmse)),
+    vjust = -1,
+    size = 4
+  ) +
+  scale_x_discrete(
+    labels = c(
+      "Model 1: Age" = "Model 1\nAge",
+      "Model 2: Age + smoking status" =
+        "Model 2\nAge + smoking status",
+      "Model 3: Age + smoking intensity" =
+        "Model 3\nAge + smoking intensity"
+    )
+  ) +
+  scale_y_continuous(
+    labels = function(x) sprintf("%.5f", x),
+    expand = expansion(mult = c(0.15, 0.25))
+  ) +
+  labs(
+    title = "Prediction Error on the 2025 Test Set",
+    x = NULL,
+    y = "Individual-Level RMSE",
+    caption = "Lower RMSE indicates better predictions. The vertical axis is zoomed to show small differences."
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+The comparison shows that including smoking information improved predictive performance relative to maternal age alone. However, Models 2 and 3 produced nearly identical overall prediction errors.
+
+The vertical axis is deliberately zoomed to make these small differences visible and should not be interpreted as evidence of a large improvement in predictive performance.
+
+
+
+### Observed and Predicted Probabilities
+
+To examine predictive performance across subgroups, we compared the observed low-birth-weight percentages in 2025 with the predicted probabilities from each model across maternal age and smoking-intensity categories.
+
+```{r prediction-observed-plot, fig.width=10, fig.height=7}
+plot_data =
+  prediction_long |>
+  mutate(
+    model = factor(
+      model,
+      levels = c("pred_1", "pred_2", "pred_3"),
+      labels = c(
+        "Model 1: Age",
+        "Model 2: Age + smoking status",
+        "Model 3: Age + smoking intensity"
+      )
+    )
+  )
+
+ggplot(
+  plot_data,
+  aes(
+    x = smoking_intensity,
+    y = 100 * predicted_probability,
+    color = model,
+    group = model
+  )
+) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.8) +
+  geom_point(
+    data = test_predictions,
+    aes(
+      x = smoking_intensity,
+      y = observed_pct
+    ),
+    inherit.aes = FALSE,
+    color = "black",
+    shape = 4,
+    size = 3,
+    stroke = 1
+  ) +
+  facet_wrap(~ age_group, ncol = 3) +
+  scale_color_manual(
+    values = c("#7570B3", "#1B9E77", "#D95F02")
+  ) +
+  labs(
+    title = "Observed and Predicted Low Birth Weight in 2025",
+    x = "First-Trimester Cigarettes per Day",
+    y = "Low Birth Weight (%)",
+    color = NULL,
+    caption = "Black crosses represent observed percentages; colored lines represent model predictions."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+The observed and predicted probabilities revealed differences in model performance across maternal age groups.
+
+Models 2 and 3 tended to overpredict low-birth-weight probabilities among mothers younger than 25 who reported smoking. In contrast, these models underpredicted probabilities in several smoking-intensity categories among mothers aged 35 or older.
+
+These subgroup discrepancies suggest that similar overall RMSE values do not necessarily indicate equally accurate predictions across all maternal age and smoking-intensity groups.
+
+Neither Model 2 nor Model 3 included an interaction between maternal age and smoking, which may help explain their inability to fully capture the age-specific patterns identified in Question 2.
+
+
+
+
+### Question 3 Summary
+
+Among the three prediction models, the model incorporating maternal age and smoking intensity achieved the lowest RMSE on the 2025 test set.
+
+However, its improvement over the model using binary smoking status was minimal. Detailed cigarette consumption therefore provided limited additional predictive value beyond binary smoking status in these models.
+
+Furthermore, the subgroup comparisons revealed discrepancies between observed and predicted low-birth-weight probabilities, particularly among younger and older mothers who reported smoking.
+
+Our findings illustrate the distinction between statistical association and predictive usefulness. Although smoking intensity was associated with low birth weight, including more detailed smoking information did not necessarily produce substantially better overall predictions.
+
+Predictive performance was evaluated using RMSE in one held-out year, and maternal age was the only baseline predictor. Further evaluation and additional predictors would be necessary to determine broader predictive usefulness.
+
+
+# Discussion
+
+## Summary of Findings
+
+Our project examined the relationship between reported first-trimester smoking and infant birth weight using 10,474,625 eligible singleton birth records in the United States from 2023 through 2025. Through descriptive analysis, logistic regression, and temporal prediction, we identified three major findings.
+
+First, although the prevalence of reported first-trimester smoking declined from 2.92% in 2023 to 1.79% in 2025, substantial differences in infant birth outcomes remained between smoking groups. Infants in the reported-smoking group had an average birth weight that was 235.2 grams lower than that of infants in the group reporting zero cigarettes. Low birth weight occurred in 14.98% and 6.76% of births in the two groups, respectively. After adjusting for maternal age and birth year, the odds of low birth weight remained approximately 2.45 times as high in the reported-smoking group.
+
+Second, the association between smoking intensity and low birth weight varied across maternal age groups. The likelihood-ratio test supported an interaction between smoking intensity and maternal age. Although all reported smoking categories had higher estimated low-birth-weight probabilities than the zero-cigarette category within each age group, these probabilities did not consistently increase with smoking intensity.
+
+Third, including smoking information improved prediction of low birth weight in the 2025 test dataset compared with using maternal age alone. However, the model incorporating smoking intensity performed only marginally better than the model incorporating binary smoking status.
+
+
+## Interpretation of Results
+
+The observed differences in mean birth weight and low-birth-weight prevalence are consistent with previous research documenting an association between maternal smoking during pregnancy and adverse infant birth outcomes.
+
+However, the relationship between smoking intensity and low birth weight was more complex than a simple increasing dose-response pattern. The variation across maternal age groups suggests that examining smoking intensity without considering maternal characteristics may obscure important subgroup differences.
+
+Another important finding was the distinction between statistical association and predictive usefulness. Although smoking intensity was associated with low birth weight, including detailed cigarette consumption produced only a minimal reduction in overall prediction error compared with binary smoking status.
+
+This finding highlights the importance of evaluating predictive models using independent test data rather than assuming that stronger or more detailed statistical associations necessarily lead to better predictions.
+
+
+## Strengths
+
+A major strength of this project is the use of more than ten million singleton birth records from three consecutive years of U.S. national natality data. The large sample size allowed us to examine relatively uncommon smoking-intensity categories and investigate differences across maternal age groups.
+
+Our analysis considered both mean birth weight and low-birth-weight prevalence, providing complementary descriptions of infant birth outcomes.
+
+We also used grouped binomial logistic regression to reduce computational requirements while preserving the information needed for model estimation. This approach allowed us to conduct regression and interaction analyses efficiently using a large dataset.
+
+Finally, reserving the 2025 data for prediction evaluation allowed us to assess model performance on birth records that were not used during model training.
+
+
+## Limitations
+
+Several limitations should be considered when interpreting our findings.
+
+First, this study used observational birth records. Although some analyses adjusted for maternal age and birth year, other potentially relevant factors, including maternal education, socioeconomic conditions, prenatal care, and other health-related behaviors, were not included. Therefore, the observed associations should not be interpreted as causal effects.
+
+Second, maternal cigarette consumption was based on reported smoking behavior and may be subject to reporting error or misclassification. In addition, our analysis focused specifically on cigarette use during the first trimester and did not capture changes in smoking behavior throughout pregnancy.
+
+Third, records with unknown smoking status or missing birth weight were excluded. Although approximately 99.49% of the initial singleton birth records were retained, the excluded records may differ systematically from those included in the analysis.
+
+Fourth, the study population was restricted to singleton live births in the United States from 2023 through 2025. Our findings may not generalize to multiple births, other populations, or other time periods.
+
+Finally, the prediction analysis included a limited set of maternal characteristics and evaluated performance using RMSE in only one held-out year. The prediction models did not include interactions between maternal age and smoking, which may partly explain the discrepancies between observed and predicted probabilities across subgroups.
+
+
+## Future Directions
+
+Future analyses could incorporate additional maternal and pregnancy-related characteristics to better characterize the association between smoking and infant birth weight. Examining smoking behavior across all three trimesters could also provide further insight into the relationship between changes in cigarette consumption during pregnancy and infant birth outcomes.
+
+For prediction, future work could investigate models incorporating additional predictors and interactions between maternal age and smoking intensity. Evaluating model calibration, discrimination, and subgroup performance across multiple held-out years would provide a more comprehensive assessment of predictive usefulness.
+
+## Conclusion
+
+Reported first-trimester smoking was consistently associated with lower mean infant birth weight and higher low-birth-weight prevalence among eligible U.S. singleton births from 2023 through 2025.
+
+The magnitude of this association varied across maternal age groups, although higher smoking intensity was not consistently associated with progressively higher low-birth-weight probabilities. Furthermore, detailed smoking-intensity information provided only limited additional predictive value beyond binary smoking status and maternal age.
+
+Overall, our project demonstrates how large-scale public health data can be used to investigate descriptive associations, explore subgroup differences, and evaluate predictive performance. These findings also emphasize the importance of distinguishing statistical association, causal interpretation, and practical predictive usefulness.
 
 
 
