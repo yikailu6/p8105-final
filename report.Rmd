@@ -1,0 +1,29 @@
+---
+title: "Maternal Smoking During the First Trimester and Infant Birth Weight in the United States, 2023–2025"
+author: "Xiaobo Shen, Harrison Wei, Yikai Lu, Jiaqi Xie"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE
+)
+
+library(tidyverse)
+library(broom)
+```
+
+# Motivation
+
+Maternal smoking during pregnancy is an important public health concern because of its association with adverse infant health outcomes. Birth weight provides a useful measure of infant health at delivery, and examining its relationship with maternal cigarette use can help us better understand differences in birth outcomes across populations.
+
+Our project focuses on reported cigarette use during the first trimester among singleton live births in the United States from 2023 through 2025. We examine birth weight in two complementary ways: mean birth weight in grams and the percentage of infants with low birth weight, defined as birth weight below 2,500 grams. While mean birth weight summarizes overall differences between groups, low-birth-weight prevalence captures how frequently a clinically important adverse birth outcome occurs.
+
+Beyond comparing mothers who reported smoking with those who reported zero cigarette use, we are interested in whether birth outcomes vary with smoking intensity and maternal age. We also investigate whether more detailed information about smoking intensity improves the prediction of low birth weight in a subsequent year.
+
+Using national natality records from three consecutive years, our project combines descriptive statistics, data visualization, logistic regression, and prediction to examine these questions. Our goal is to characterize the relationship between reported first-trimester smoking and infant birth weight while recognizing the limitations of observational data.
