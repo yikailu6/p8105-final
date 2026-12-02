@@ -27,3 +27,141 @@ Our project focuses on reported cigarette use during the first trimester among s
 Beyond comparing mothers who reported smoking with those who reported zero cigarette use, we are interested in whether birth outcomes vary with smoking intensity and maternal age. We also investigate whether more detailed information about smoking intensity improves the prediction of low birth weight in a subsequent year.
 
 Using national natality records from three consecutive years, our project combines descriptive statistics, data visualization, logistic regression, and prediction to examine these questions. Our goal is to characterize the relationship between reported first-trimester smoking and infant birth weight while recognizing the limitations of observational data.
+
+
+# Data
+
+## Data Source and Study Population
+
+We obtained data from the [CDC/NCHS Vital Statistics Online Data Portal](https://www.cdc.gov/nchs/data_access/Vitalstatsonline.htm), using the 2023, 2024, and 2025 U.S. natality public-use files.
+
+These files contain individual-level birth records, including maternal characteristics, pregnancy-related health behaviors, and infant birth outcomes. Each observation represents one registered live birth.
+
+We restricted our study population to singleton births because multiple births tend to have different birth-weight distributions. This restriction allows for more comparable birth-weight distributions across smoking groups.
+
+After combining the three annual datasets and restricting the population to singleton births, we obtained 10,528,168 birth records before excluding missing exposure and outcome information.
+
+
+## Data Collection and Processing
+
+The original natality datasets were provided as fixed-width text files. Given the large size of these files, we developed an R-based data extraction procedure that processed records in batches of 25,000 observations to reduce memory usage.
+
+For each annual file, we verified the record length and birth year, extracted the relevant variables using their fixed-width positions, and retained only records with a plurality code of 1, representing singleton births.
+
+We extracted maternal age, reported daily cigarette consumption during the first trimester, and infant birth weight. Unknown cigarette consumption values coded as 99 and unknown birth weights coded as 9999 were converted to missing values before constructing the smoking and low-birth-weight indicators.
+
+The processed records from all three years were combined and saved as a compressed CSV file, `birth_study_2023_2025.csv.gz`, allowing the dataset to be shared and accessed efficiently within our GitHub project.
+
+
+## Variable Definitions
+
+The combined dataset contains six variables used in our descriptive, statistical, and predictive analyses.
+
+| Variable | Description |
+|---|---|
+| `year` | Birth year: 2023, 2024, or 2025 |
+| `maternal_age` | Maternal age in years |
+| `cigarettes_daily_trimester1` | Reported number of cigarettes smoked per day during the first trimester |
+| `smoked_trimester1` | Binary indicator of reported first-trimester cigarette use |
+| `birth_weight_g` | Infant birth weight in grams |
+| `low_birth_weight` | Binary indicator of birth weight below 2,500 grams |
+
+Mothers reporting zero cigarettes per day during the first trimester were classified as non-smokers for that trimester, while those reporting cigarette consumption greater than zero were classified as smokers. Unknown smoking information was not classified as zero cigarette use.
+
+For analyses involving smoking intensity, daily cigarette consumption was categorized into five groups: 0, 1–4, 5–9, 10–19, and 20 or more cigarettes per day.
+
+Maternal age was categorized into six groups: under 20, 20–24, 25–29, 30–34, 35–39, and 40 years or older.
+
+Birth weight was examined both as a continuous outcome measured in grams and as a binary outcome indicating low birth weight.
+
+
+
+## Data Cleaning and Missing Values
+
+To ensure valid comparisons between smoking groups, we restricted the analytic dataset to records with both known first-trimester smoking status and recorded infant birth weight.
+
+We examined missing exposure and outcome information separately for each birth year. Records missing either variable were excluded from the final analytic dataset.
+
+```{r data-import}
+raw_births =
+  read_csv(
+    "data/birth_study_2023_2025.csv.gz",
+    show_col_types = FALSE
+  )
+```
+
+```{r cleaning-summary}
+cleaning_summary =
+  raw_births |>
+  group_by(year) |>
+  summarize(
+    total_births = n(),
+    missing_smoking = sum(is.na(smoked_trimester1)),
+    missing_weight = sum(is.na(birth_weight_g)),
+    eligible_births = sum(
+      !is.na(smoked_trimester1) &
+        !is.na(birth_weight_g)
+    ),
+    excluded_births = total_births - eligible_births,
+    .groups = "drop"
+  )
+
+cleaning_summary |>
+  mutate(year = as.character(year)) |>
+  knitr::kable(
+    col.names = c(
+      "Year",
+      "Total births",
+      "Missing smoking",
+      "Missing birth weight",
+      "Eligible births",
+      "Excluded births"
+    ),
+    format.args = list(big.mark = ","),
+    caption = "Data cleaning and eligibility by birth year"
+  )
+```
+
+The initial dataset contained 10,528,168 singleton birth records. After excluding 53,543 records with missing smoking information, birth weight, or both, the final analytic dataset contained 10,474,625 records, representing 99.49% of the initial study population.
+
+Records with both missing smoking information and missing birth weight were counted only once in the total number of excluded births.
+
+
+
+## Final Analytic Dataset
+
+The cleaned dataset was saved as `analysis_births_2023_2025.csv.gz`. We used this dataset for all subsequent descriptive analyses, regression models, and prediction analyses.
+
+```{r analytic-dataset}
+births =
+  read_csv(
+    "data/analysis_births_2023_2025.csv.gz",
+    show_col_types = FALSE
+  )
+
+stopifnot(
+  nrow(births) == sum(cleaning_summary$eligible_births),
+  !anyNA(births$smoked_trimester1),
+  !anyNA(births$birth_weight_g)
+)
+```
+
+```{r final-sample}
+births |>
+  count(year, name = "eligible_births") |>
+  mutate(year = as.character(year)) |>
+  knitr::kable(
+    col.names = c("Year", "Eligible births"),
+    format.args = list(big.mark = ","),
+    caption = "Final analytic sample by birth year"
+  )
+```
+
+The final dataset provides a consistent study population across the three birth years and serves as the basis for our analyses of first-trimester smoking, infant birth weight, smoking intensity, maternal age, and low-birth-weight prediction.
+
+
+
+
+
+
+
