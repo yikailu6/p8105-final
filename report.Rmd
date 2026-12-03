@@ -516,11 +516,15 @@ smoking_distribution |>
   )
 ```
 
-Across all maternal age groups, most eligible births had no reported first-trimester smoking. However, the distribution of smoking intensity differed by age.
+Across all six maternal age groups, the majority of eligible births had no reported first-trimester smoking. However, the distribution of reported cigarette consumption varied by maternal age.
 
-Reporting 1–4 cigarettes per day was most common among mothers aged 20–24, while reporting 10–19 cigarettes per day generally became more common with increasing maternal age. Reporting 20 or more cigarettes per day was least common among mothers under 20.
+Reporting 1–4 cigarettes per day was most common among mothers aged 20–24. In contrast, reporting 10–19 cigarettes per day generally became more common with increasing maternal age. Reporting 20 or more cigarettes per day was least common among mothers under 20 and relatively similar across age groups aged 25 and older.
 
-These descriptive patterns support examining maternal age when evaluating the association between smoking intensity and low birth weight.
+The distribution also reveals substantial differences in sample size across smoking-intensity categories. For example, among mothers under 20, there were 393,927 births in the zero-cigarette group but only 1,320 births in the group reporting 20 or more cigarettes per day. These differences in sample size are important when interpreting the precision of subsequent estimates.
+
+Because the vertical scales differ across panels, comparisons should primarily be made between maternal age groups within the same smoking-intensity category rather than directly comparing bar heights across panels.
+
+Overall, these patterns demonstrate that reported smoking behavior varies by maternal age, supporting the inclusion of maternal age and its interaction with smoking intensity in subsequent analyses.
 
 
 
@@ -563,9 +567,13 @@ interaction_test |>
   )
 ```
 
-The likelihood-ratio test showed that including the interaction between smoking intensity and maternal age significantly improved model fit ($\chi^2(20) = 1387.5$, $p < 0.001$).
+The likelihood-ratio test showed that including the interaction between smoking intensity and maternal age significantly improved model fit. The residual deviance decreased from 1,459.59 in Model 1 to 72.04 in Model 2, with 20 additional degrees of freedom ($\chi^2(20) = 1387.5$, $p < 0.001$).
 
-This result provides evidence that the association between reported first-trimester smoking intensity and the odds of low birth weight varies across maternal age groups, after accounting for birth year.
+This result provides strong statistical evidence that the association between reported first-trimester smoking intensity and the odds of low birth weight differs across maternal age groups, after accounting for birth year.
+
+However, given the exceptionally large sample size, statistical significance alone does not establish the practical importance of these differences. Therefore, we further examined year-standardized predicted probabilities and percentage-point differences to assess the magnitude of the association across age groups.
+
+Presenting predicted probabilities also makes the interaction more accessible to readers who may be less familiar with logistic regression coefficients and the log-odds scale.
 
 
 
@@ -636,11 +644,48 @@ age_results |>
   )
 ```
 
-The estimated percentage-point difference between the 1–4 cigarettes-per-day group and the zero-cigarette group increased across maternal age groups.
+After standardizing to a common distribution of birth years, the estimated difference in low-birth-weight probability between the 1–4 cigarettes-per-day group and the zero-cigarette group increased consistently across maternal age groups.
 
-The difference was 3.66 percentage points among mothers under 20, 9.11 percentage points among mothers aged 30–34, and 12.61 percentage points among mothers aged 40 or older.
+Among mothers under 20, the estimated probability of low birth weight was 13.70% in the 1–4 cigarettes-per-day group, corresponding to a difference of 3.66 percentage points relative to the zero-cigarette group.
 
-These results suggest that the magnitude of the observed association between reported smoking and low birth weight differs across maternal age groups.
+The estimated difference increased to 4.92 percentage points among mothers aged 20–24, 7.00 points among those aged 25–29, and 9.11 points among those aged 30–34.
+
+The largest differences were observed among older mothers. For mothers aged 35–39, the estimated probability was 18.07%, with a difference of 11.17 percentage points. Among mothers aged 40 or older, the estimated probability reached 21.62%, with a difference of 12.61 percentage points.
+
+The estimated gap among mothers aged 40 or older was approximately 3.45 times the gap among mothers under 20, representing an absolute difference between the two gaps of 8.95 percentage points.
+
+These results suggest that the magnitude of the association between reported first-trimester smoking and low birth weight varies substantially across maternal age groups, even within the lowest nonzero smoking-intensity category. However, these comparisons describe model-based associations and do not establish causal effects.
+
+### Observed Low Birth Weight by Maternal Age and Smoking Intensity
+
+```{r observed-age-smoking-table}
+observed |>
+  select(age, dose, total, low, observed_pct) |>
+  knitr::kable(
+    digits = 2,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Maternal age",
+      "Cigarettes/day",
+      "Eligible births",
+      "Low-birth-weight births",
+      "Observed low birth weight (%)"
+    ),
+    caption = "Observed Low Birth Weight by Maternal Age and Smoking Intensity"
+  )
+```
+
+The observed low-birth-weight percentages differed substantially across maternal age and smoking-intensity groups.
+
+Among mothers reporting zero cigarettes per day, low-birth-weight prevalence was lowest among those aged 30–34 (6.09%) and highest among those under 20 (10.04%).
+
+Among mothers aged 35–39, the observed prevalence increased from 6.90% in the zero-cigarette group to 18.07% in the 1–4 cigarettes-per-day group and 20.51% in the group reporting 20 or more cigarettes per day.
+
+The highest observed low-birth-weight prevalence across all age–smoking combinations occurred among mothers aged 40 or older reporting 20 or more cigarettes per day (23.67%), compared with 9.01% among mothers in the same age group reporting zero cigarettes.
+
+However, a consistently increasing pattern was not observed in every age group. For example, among mothers aged 20–24, low-birth-weight prevalence was 12.39% in the 1–4 cigarettes-per-day group but 11.22% in the 5–9 cigarettes-per-day group.
+
+These descriptive results illustrate the complexity of the association between smoking intensity, maternal age, and low birth weight, motivating the use of interaction models and year-standardized comparisons.
 
 
 ### Confidence Intervals for Adjusted Probabilities
@@ -778,13 +823,19 @@ age_results_ci |>
   theme_minimal(base_size = 12)
 ```
 
-After standardizing to a common birth-year distribution, the estimated probability of low birth weight was higher in every reported smoking category than in the zero-cigarette category within each maternal age group.
+The six panels illustrate how year-standardized low-birth-weight probabilities vary across smoking-intensity categories within each maternal age group.
 
-However, the estimated probabilities did not increase consistently across higher smoking-intensity categories. Therefore, our findings do not demonstrate a strictly increasing dose-response pattern.
+Across all six age groups, every reported smoking category had a higher estimated probability of low birth weight than the corresponding zero-cigarette category. However, the magnitude and shape of these associations differed by maternal age.
 
-Confidence intervals were generally wider among smoking groups involving mothers under 20 and those aged 40 or older, indicating greater uncertainty in these estimates.
+Among younger mothers, the differences between smoking and zero-cigarette groups were generally smaller. Among older mothers, particularly those aged 35–39 and 40 or older, the estimated differences were more pronounced.
 
-These confidence intervals describe uncertainty around individual adjusted probabilities and do not directly test differences between smoking categories.
+Although some age groups showed increasing low-birth-weight probabilities across higher smoking-intensity categories, this pattern was not consistent across all age groups. The results therefore do not support a uniformly increasing dose-response relationship.
+
+The confidence intervals also provide important information about estimation uncertainty. Intervals were generally wider in smoking categories among mothers under 20 and those aged 40 or older, reflecting the smaller sample sizes in these subgroups. In contrast, estimates in the zero-cigarette groups were more precise because substantially more birth records were available.
+
+The confidence intervals represent pointwise uncertainty around individual year-standardized probabilities. They do not directly test differences between smoking categories, and overlapping confidence intervals should not be interpreted as a formal test of equality.
+
+Overall, the figure demonstrates that examining smoking intensity together with maternal age provides a more detailed understanding of low-birth-weight patterns than examining smoking status alone. Nevertheless, these findings remain observational associations rather than causal effects.
 ```
 
 
@@ -808,9 +859,7 @@ We therefore investigated whether information about smoking intensity improved t
 
 ### Training and Test Sets
 
-Birth records from 2023 and 2024 were used to train the prediction models, while records from 2025 were reserved as an independent temporal test set.
-
-We used the same maternal age and smoking-intensity categories defined in Question 2. Birth records were aggregated by year, maternal age group, binary smoking status, and smoking intensity to reduce computational requirements.
+Prediction models were fitted using 2023–2024 records and evaluated on 2025 records. Although 2025 records were excluded from prediction-model fitting, they were included in earlier exploratory analyses. Therefore, this evaluation should not be interpreted as a fully untouched external validation.
 
 ```{r prediction-data-preparation}
 model_data =
@@ -1153,7 +1202,7 @@ However, the relationship between smoking intensity and low birth weight was mor
 
 Another important finding was the distinction between statistical association and predictive usefulness. Although smoking intensity was associated with low birth weight, including detailed cigarette consumption produced only a minimal reduction in overall prediction error compared with binary smoking status.
 
-This finding highlights the importance of evaluating predictive models using independent test data rather than assuming that stronger or more detailed statistical associations necessarily lead to better predictions.
+This finding highlights the importance of evaluating predictive performance on data excluded from model fitting rather than assuming that stronger or more detailed statistical associations necessarily lead to better predictions.
 
 
 ## Strengths
@@ -1164,7 +1213,7 @@ Our analysis considered both mean birth weight and low-birth-weight prevalence, 
 
 We also used grouped binomial logistic regression to reduce computational requirements while preserving the information needed for model estimation. This approach allowed us to conduct regression and interaction analyses efficiently using a large dataset.
 
-Finally, reserving the 2025 data for prediction evaluation allowed us to assess model performance on birth records that were not used during model training.
+Finally, fitting the prediction models using 2023–2024 records and evaluating them on 2025 records allowed us to assess predictive performance in a subsequent year. However, because the 2025 records were included in earlier exploratory analyses, this evaluation does not constitute a fully untouched external validation.
 
 
 ## Limitations
