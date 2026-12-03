@@ -1196,7 +1196,7 @@ Third, including smoking information improved prediction of low birth weight in 
 
 ## Interpretation of Results
 
-The observed differences in mean birth weight and low-birth-weight prevalence are consistent with previous research documenting an association between maternal smoking during pregnancy and adverse infant birth outcomes.
+Our analysis showed that reported first-trimester smoking was associated with lower mean birth weight and a higher prevalence of low birth weight. These findings address our initial research questions and support our expectation that birth-weight outcomes would differ between the two smoking groups.
 
 However, the relationship between smoking intensity and low birth weight was more complex than a simple increasing dose-response pattern. The variation across maternal age groups suggests that examining smoking intensity without considering maternal characteristics may obscure important subgroup differences.
 
