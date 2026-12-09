@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15251f">
+  <meta name="description" content="A national study of first-trimester smoking and infant birth weight across 10.47 million U.S. singleton births, 2023–2025.">
+  <title>Birth Weight Study | Early smoking, birth weight</title>
+  <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/navigation.css">
+  <script src="assets/study-data.js" defer></script>
+  <script src="assets/study.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="project-header">
+    <nav class="project-nav" aria-label="Project navigation">
+      <div class="project-identity">
+        <a class="project-brand" href="index.html">Birth Weight Study</a>
+        <a class="project-source" href="https://github.com/yikailu6/p8105-final">GitHub</a>
+      </div>
+      <div class="project-links">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="methods.html">Data &amp; methods</a>
+        <a href="report.html">Full report</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">U.S. natality study · 2023–2025</p>
+          <h1>Early smoking,<br><em>birth weight.</em></h1>
+          <p class="hero-deck">Reported first-trimester smoking and birth weight across <span data-stat="eligible">10,474,625</span> U.S. singleton live births.</p>
+          <div class="hero-result" role="group" aria-labelledby="hero-result-label">
+            <p id="hero-result-label" class="hero-result-label">Low birth weight · Below 2,500 g</p>
+            <dl class="hero-rates">
+              <div>
+                <dt>Reported first-trimester smoking</dt>
+                <dd data-stat="yes-pct">14.98%</dd>
+              </div>
+              <div>
+                <dt>Reported zero cigarettes per day</dt>
+                <dd data-stat="no-pct">6.76%</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero-actions">
+            <a class="button button-light" href="findings.html">Explore the findings</a>
+            <a class="text-link" href="#screencast" data-screencast-link hidden>Watch the screencast</a>
+          </div>
+        </div>
+        <figure class="hero-image">
+          <img src="assets/birth-weight-cover.jpg" alt="Illustration of a newborn’s hand resting in an adult palm" width="1254" height="1254" fetchpriority="high">
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section opening-result" aria-labelledby="headline-result">
+      <div class="editorial-copy">
+        <h2 id="headline-result">A difference visible<br class="wide-only"> at birth.</h2>
+        <p>Low birth weight occurred more often among births with reported first-trimester smoking. These figures are an unadjusted comparison of the two groups.</p>
+        <a class="text-link" href="findings.html#birth-weight">See the group comparison</a>
+      </div>
+      <figure class="comparison" aria-labelledby="comparison-title">
+        <h3 id="comparison-title">Low birth weight by reported smoking</h3>
+        <p class="chart-subtitle">Share of births in each group</p>
+        <div class="bar-comparison">
+          <div class="bar-row">
+            <span class="bar-label">Reported first-trimester smoking</span>
+            <strong class="bar-value" data-stat="yes-pct">14.98%</strong>
+            <div class="bar-track" aria-hidden="true"><span class="bar bar-copper" data-bar="yes" style="--bar-size: 74.89%"></span></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Reported zero cigarettes per day</span>
+            <strong class="bar-value" data-stat="no-pct">6.76%</strong>
+            <div class="bar-track" aria-hidden="true"><span class="bar bar-green" data-bar="no" style="--bar-size: 33.81%"></span></div>
+          </div>
+          <div class="bar-axis" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span></div>
+        </div>
+        <figcaption>Unadjusted comparison of U.S. singleton live births, 2023–2025. Source<span aria-hidden="true"> · </span> <a href="https://www.cdc.gov/nchs/data_access/VitalStatsOnline.htm">CDC/NCHS natality public-use files</a>.</figcaption>
+      </figure>
+    </section>
+
+    <section class="study-threads" aria-labelledby="threads-title">
+      <div class="wrap section threads-grid">
+        <div>
+          <h2 id="threads-title">Three questions,<br>one cohort.</h2>
+        </div>
+        <div class="thread-list">
+          <a href="findings.html#birth-weight"><span>Q1 · Birth weight</span><strong>How different were the two groups?</strong></a>
+          <a href="findings.html#age-and-intensity"><span>Q2 · Age &amp; intensity</span><strong>Did the pattern vary by maternal age?</strong></a>
+          <a href="findings.html#prediction"><span>Q3 · Prediction</span><strong>Did knowing the amount improve prediction?</strong></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="screencast" class="wrap section video-section" data-video-url="https://www.youtube-nocookie.com/embed/ZT7X4GAyRFo" hidden>
+      <div>
+        <p class="eyebrow">Project screencast</p>
+        <h2>Two minutes with the findings.</h2>
+      </div>
+      <div class="video-frame">
+        <iframe title="Birth Weight Study project screencast" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <p><a class="text-link" data-video-outbound>Open the screencast on its video platform</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div><a class="wordmark" href="index.html">Birth Weight Study</a><p>P8105 Data Science I · Columbia University · Fall 2026</p></div>
+      <div><p class="eyebrow">Project team</p><p>Xiaobo Shen · Harrison Wei · Yikai Lu · Jiaqi Xie</p></div>
+      <div class="footer-links"><a href="methods.html">Data sources</a><a href="report.html">Full report</a><a href="https://github.com/yikailu6/p8105-final">GitHub</a></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15251f">
+  <meta name="description" content="Birth weight, smoking intensity, and predictive performance in the P8105 Birth Weight Study.">
+  <title>Findings | Birth Weight Study</title>
+  <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/navigation.css">
+  <script src="assets/study-data.js" defer></script>
+  <script src="assets/study.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="project-header">
+    <nav class="project-nav" aria-label="Project navigation">
+      <div class="project-identity">
+        <a class="project-brand" href="index.html">Birth Weight Study</a>
+        <a class="project-source" href="https://github.com/yikailu6/p8105-final">GitHub</a>
+      </div>
+      <div class="project-links">
+        <a href="index.html">Home</a>
+        <a href="findings.html" aria-current="page">Findings</a>
+        <a href="methods.html">Data &amp; methods</a>
+        <a href="report.html">Full report</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="wrap page-banner-inner">
+        <h1>What the records <em>show.</em></h1>
+        <p>Three questions about birth weight and reported cigarette use in the first trimester.</p>
+        <nav class="section-nav" aria-label="Findings sections">
+          <a href="#birth-weight">Q1 · Birth weight</a>
+          <a href="#age-and-intensity">Q2 · Age &amp; intensity</a>
+          <a href="#prediction">Q3 · Prediction</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="wrap section research-section" id="birth-weight" aria-labelledby="weight-title">
+      <div class="editorial-copy">
+        <p class="eyebrow">Q1 · Birth weight</p>
+        <h2 id="weight-title">How different were the two groups?</h2>
+        <p>Births in the reported-smoking group weighed <strong><span data-stat="weight-difference">235.2</span> grams less on average</strong>. Low birth weight also occurred more often in that group, a difference of <strong><span data-stat="point-difference">8.22</span> percentage points</strong>.</p>
+        <p class="small">These are unadjusted comparisons. Maternal characteristics and other factors may contribute to the differences.</p>
+      </div>
+      <div class="evidence">
+        <table class="evidence-table">
+          <caption>Birth outcomes by reported first-trimester smoking</caption>
+          <thead><tr><th scope="col">Group</th><th scope="col">Births</th><th scope="col">Mean weight</th><th scope="col">Below 2,500 g</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Reported smoking</th><td data-stat="yes-n">245,213</td><td data-stat="yes-weight">3,043.5 g</td><td class="accent-text" data-stat="yes-pct">14.98%</td></tr>
+            <tr><th scope="row">Reported zero cigarettes</th><td data-stat="no-n">10,229,412</td><td data-stat="no-weight">3,278.7 g</td><td data-stat="no-pct">6.76%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="age-section" id="age-and-intensity" aria-labelledby="age-title">
+      <div class="wrap section research-section">
+        <div class="editorial-copy">
+          <p class="eyebrow">Q2 · Age &amp; intensity</p>
+          <h2 id="age-title">Did the pattern vary by maternal age?</h2>
+          <p>Estimated low-birth-weight probabilities were higher in each reported smoking category than in the zero-cigarette category for the same age group. The size of that gap varied across ages.</p>
+          <p>Higher reported cigarette counts did not correspond to consistently higher estimated probabilities.</p>
+          <p class="small">The model uses a common distribution of birth years for each comparison.</p>
+        </div>
+        <figure class="evidence age-evidence" aria-labelledby="age-chart-title">
+          <div class="age-figure-head">
+            <div><h3 id="age-chart-title">Estimated low birth weight</h3><p class="chart-subtitle">By reported cigarettes per day</p></div>
+            <div class="age-control" data-age-control hidden>
+              <label for="age-group">Maternal age</label>
+              <select id="age-group" name="age-group"></select>
+            </div>
+          </div>
+          <div class="age-chart" data-age-chart aria-live="polite"></div>
+          <noscript><p>The <a href="report.html#question-2-smoking-intensity-and-maternal-age">full report</a> displays the estimates for all age groups.</p></noscript>
+          <figcaption>The dot is the year-standardized estimate. The horizontal line shows its pointwise 95% confidence interval. These intervals describe the uncertainty of each estimate.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section research-section" id="prediction" aria-labelledby="prediction-title">
+      <div class="editorial-copy">
+        <p class="eyebrow">Q3 · Prediction</p>
+        <h2 id="prediction-title">Did knowing the amount improve prediction?</h2>
+        <p>Adding smoking status to maternal age improved prediction in 2025. Replacing that yes/no measure with smoking-intensity groups led to a <strong>much smaller improvement</strong>.</p>
+        <p class="small">We fit models on 2023–2024 births and evaluated them on 2025 births. The 2025 records had already been used for exploratory analysis.</p>
+      </div>
+      <div class="evidence prediction-evidence">
+        <table class="evidence-table">
+          <caption>Prediction error on <span data-stat="test-n">3,492,221</span> births in 2025</caption>
+          <thead><tr><th scope="col">Model inputs</th><th scope="col">Test RMSE</th></tr></thead>
+          <tbody data-model-results></tbody>
+        </table>
+        <p class="chart-subtitle">Root mean squared error (RMSE) measures prediction error. Lower is better.</p>
+        <noscript><p>See the <a href="report.html#question-3-prediction-of-low-birth-weight">full report</a> for the model comparison table.</p></noscript>
+      </div>
+    </section>
+
+    <aside class="wrap section end-note" aria-labelledby="limits-title">
+      <div><h2 id="limits-title">What remains uncertain.</h2><p>The birth records are observational, smoking was self-reported, and the models included a limited set of factors. The estimated associations do not establish a causal effect.</p></div>
+      <a class="button button-dark" href="report.html">Read the full report</a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div><a class="wordmark" href="index.html">Birth Weight Study</a><p>P8105 Data Science I · Columbia University · Fall 2026</p></div>
+      <div><p class="eyebrow">Project team</p><p>Xiaobo Shen · Harrison Wei · Yikai Lu · Jiaqi Xie</p></div>
+      <div class="footer-links"><a href="methods.html">Data sources</a><a href="report.html">Full report</a><a href="https://github.com/yikailu6/p8105-final">GitHub</a></div>
+    </div>
+  </footer>
+</body>
+</html>

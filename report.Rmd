@@ -28,6 +28,14 @@ Beyond comparing mothers who reported smoking with those who reported zero cigar
 
 Using national natality records from three consecutive years, our project combines descriptive statistics, data visualization, logistic regression, and prediction to examine these questions. Our goal is to characterize the relationship between reported first-trimester smoking and infant birth weight while recognizing the limitations of observational data.
 
+## Related Work
+
+[Blatt and colleagues (2015)](https://doi.org/10.1097/AOG.0000000000000679) examined trimester-specific smoking cessation in relation to fetal growth restriction. Their focus on timing provides context for our first-trimester comparison. Our outcome is measured birth weight, including whether it falls below 2,500 grams. Fetal growth restriction and low birth weight describe different outcomes.
+
+## How the Research Questions Evolved
+
+Our [proposal](https://github.com/yikailu6/p8105-final/blob/main/proposal.md) focused on differences in mean birth weight and low-birth-weight prevalence between the two smoking groups, including how the prevalence difference changed across years. We retained the main descriptive comparison. We then used the reported number of cigarettes per day to examine how the association differed by smoking intensity and maternal age. The final question assesses whether those detailed smoking categories improve prediction for births from a later year.
+
 
 # Data
 
@@ -836,7 +844,6 @@ The confidence intervals also provide important information about estimation unc
 The confidence intervals represent pointwise uncertainty around individual year-standardized probabilities. They do not directly test differences between smoking categories, and overlapping confidence intervals should not be interpreted as a formal test of equality.
 
 Overall, the figure demonstrates that examining smoking intensity together with maternal age provides a more detailed understanding of low-birth-weight patterns than examining smoking status alone. Nevertheless, these findings remain observational associations rather than causal effects.
-```
 
 
 ### Question 2 Summary
